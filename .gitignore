@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# TOONCORE generated files and local secrets
+/data/
+/output/
+*.db
+*.db-wal
+*.db-shm
+/client_secret*.json
+/token.json
