@@ -1,0 +1,37 @@
+name: TOONCORE 3D preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'render_3d.py'
+      - '.github/workflows/render3d.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+      - name: Render 3D animation
+        run: |
+          mkdir -p output/frames3d
+          blender -b -t 4 --python-exit-code 1 -P render_3d.py
+          test "$(find output/frames3d -name 'frame_*.png' | wc -l)" -eq 36
+      - name: Encode MP4
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -framerate 12 -start_number 1 -i output/frames3d/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/preview3d.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json output/preview3d.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tooncore-3d-preview
+          path: |
+            output/preview3d.mp4
+            output/preview.blend
+          if-no-files-found: error
+          retention-days: 7
