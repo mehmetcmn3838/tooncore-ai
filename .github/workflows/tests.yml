@@ -16,3 +16,9 @@ jobs:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -v
       - run: python studio.py --db data/smoke.db
+      - run: python engine.py --db data/smoke.db --output data/episode.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-episode
+          path: data/episode.json
+          retention-days: 7
