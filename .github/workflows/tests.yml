@@ -14,6 +14,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: python -m pip install Pillow==11.3.0
+      - run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - run: python -m unittest discover -s tests -v
       - run: python studio.py --db data/smoke.db
       - run: python engine.py --db data/smoke.db --output data/episode.json
