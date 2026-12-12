@@ -1,6 +1,6 @@
 # TOONCORE AI
 
-Autonomous animation studio — v0.3 prototype.
+Autonomous animation studio — v0.4 prototype.
 
 ## Run locally
 
@@ -35,13 +35,27 @@ python render_demo.py
 
 The 30-second, silent 480x854, 24 fps H.264 MP4 depicts Bolt and Pixel chasing a runaway wheel. This is a fixed procedural 2D storyboard, not a general AI-script-to-video engine or 3D renderer. The GitHub Actions workflow **TOONCORE demo render** uploads `tooncore-demo-mp4` for download. No YouTube upload occurs.
 
+## Blender 3D preview (v0.4)
+
+A separate procedural scene builds reusable robot assemblies, materials, a workshop, animated wheel, articulated arms, lights and moving camera. It renders a fixed 3-second silent test at 360x640 and 12 fps with CPU Cycles, then encodes an MP4 in GitHub Actions.
+
+Locally with Blender and FFmpeg installed:
+
+```sh
+blender -b -t 4 --python-exit-code 1 -P render_3d.py
+ffmpeg -framerate 12 -start_number 1 -i output/frames3d/frame_%04d.png -c:v libx264 -pix_fmt yuv420p output/preview3d.mp4
+```
+
+The workflow **TOONCORE 3D preview** uploads MP4 and editable Blender scene in the `tooncore-3d-preview` artifact. This is a fixed 3D technical preview, not yet a general AI-to-animation system. Full HD, audio, dynamic scene compilation and target-machine performance remain unverified or unimplemented.
+
 ## Roadmap
 
 - [x] Episode planning and SQLite storage
 - [x] Character registry, script writer interface and schema reviewer
 - [ ] Real model validation and persistent story continuity
 - [x] Fixed 2D storyboard render prototype
-- [ ] General scene compiler, 3D animation and audio
+- [x] Procedural 3D preview code (render validation pending)
+- [ ] General scene compiler, full-length 3D animation and audio
 - [ ] Quality control and human approval interface
 - [ ] YouTube integration and mobile dashboard
 
