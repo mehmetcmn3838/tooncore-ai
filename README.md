@@ -1,6 +1,6 @@
 # TOONCORE AI
 
-Autonomous animation studio — v0.4 prototype.
+Autonomous animation studio — v0.5 prototype.
 
 ## Run locally
 
@@ -48,13 +48,28 @@ ffmpeg -framerate 12 -start_number 1 -i output/frames3d/frame_%04d.png -c:v libx
 
 The workflow **TOONCORE 3D preview** uploads MP4 and editable Blender scene in the `tooncore-3d-preview` artifact. This is a fixed 3D technical preview, not yet a general AI-to-animation system. Full HD, audio, dynamic scene compilation and target-machine performance remain unverified or unimplemented.
 
+## Executable storyboard (v0.5)
+
+```sh
+python scene_plan.py --variant chase
+```
+
+Set TOONCORE_STORYBOARD=output/storyboard.json before running Blender. The renderer converts validated actor/action/wheel/camera/duration commands into keyframes. The two fixed demo variants (chase and greeting) can be selected in the **TOONCORE storyboard render** workflow. Local AI mode uses two Ollama calls to generate a script and compile it to the restricted action vocabulary:
+
+```sh
+python scene_plan.py --backend ollama --title "Robot Surprise"
+```
+
+The local Ollama mode is tested with a mock only; actual inference and semantic fidelity need validation. The preview is limited to two robots, a wheel, five actions and three camera views, at most 12 seconds. No automatic publishing.
+
 ## Roadmap
 
 - [x] Episode planning and SQLite storage
 - [x] Character registry, script writer interface and schema reviewer
 - [ ] Real model validation and persistent story continuity
 - [x] Fixed 2D storyboard render prototype
-- [x] Procedural 3D preview code (render validation pending)
+- [x] Procedural 3D preview (GitHub render validated)
+- [x] Restricted storyboard compiler and Blender integration (render validation pending)
 - [ ] General scene compiler, full-length 3D animation and audio
 - [ ] Quality control and human approval interface
 - [ ] YouTube integration and mobile dashboard
