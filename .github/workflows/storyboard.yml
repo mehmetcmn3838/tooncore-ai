@@ -1,0 +1,49 @@
+name: TOONCORE storyboard render
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Demo storyboard
+        type: choice
+        options:
+          - chase
+          - greeting
+        default: chase
+  push:
+    paths:
+      - '.github/workflows/storyboard.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DEMO_VARIANT: ${{ inputs.variant || 'chase' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_scene_plan.py -v
+      - run: python scene_plan.py --variant "$DEMO_VARIANT"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render compiled storyboard
+        env:
+          TOONCORE_STORYBOARD: output/storyboard.json
+        run: |
+          blender -b -t 4 --python-exit-code 1 -P render_3d.py
+          test "$(find output/frames3d -name 'frame_*.png' | wc -l)" -eq 48
+          ffmpeg -hide_banner -loglevel error -y -framerate 12 -start_number 1 -i output/frames3d/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/storyboard.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json output/storyboard.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tooncore-storyboard-preview
+          path: |
+            output/storyboard.mp4
+            output/storyboard.json
+            output/preview.blend
+          if-no-files-found: error
+          retention-days: 7
